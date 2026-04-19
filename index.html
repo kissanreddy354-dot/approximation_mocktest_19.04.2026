@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Approximation mock test 19.04.2026</title>
+
+<style>
+body{font-family:Arial;background:#f2f2f2;text-align:center;}
+#box{width:900px;margin:auto;background:white;padding:20px;border-radius:10px;}
+.option{display:block;margin:8px;text-align:left;}
+#timer{font-size:20px;color:red;font-weight:bold;}
+button{padding:10px 20px;margin:10px;}
+</style>
+
+<script>
+
+// ✅ REGISTERED STUDENTS ONLY
+const allowedRegs = [
+"2303732710622024","2303732714922002","2303732722521016",
+"2303732714921022","2303732714921040","2303732710622016",
+"2303732714921015","2303732714922013","2303732714921011",
+"2303732710422021","2303732710422003","0000732722106016",
+"2303732710422014","0000732724149036","2303732710422008",
+"2303732710622026","2303732710622008","2303732712122014"
+];
+
+// 🔁 RESET ATTEMPTS EVERY PAGE LOAD
+window.onload = function(){
+    allowedRegs.forEach(reg=>{
+        localStorage.removeItem("attempt_"+reg);
+    });
+};
+
+// API
+const API="https://script.google.com/macros/s/AKfycbz5tC-Lmb00TgTP_MXC_qKiDGNvqNQfv-BCloN8ckbrPzYJqwyEFY4sVBBTSoLX23-1/exec";
+
+// TIMER
+let timeLeft=2400;
+
+let questions=[];
+let answers={};
+let current=0;
+let regNumber="";
+let timerInterval;
+let violation=false;
+
+// QUESTIONS (UNCHANGED)
+let allQuestions = [ 
+{
+  "q": "√8837 × 20 × 4.25 + √5040 × 10 × 8.75 – √4489 × 5 × 1.25 = ?",
+  "options": ["13575","17255","22485","21850","3785"],
+  "answer": "13575"
+},
+{
+  "q": "0.003 × 0.9 × 0.005 × 0.2 + 0.008 × 0.5 + 25.85 – 23.05 = ?",
+  "options": ["17","11","3","5","None of these"],
+  "answer": "3"
+},
+{
+  "q": "(2356.237 × 4.9) – 1357.895 + 1124.237 – 425.231 + (35 × 1.23) = ?",
+  "options": ["19052","12952","11156","8992","13852"],
+  "answer": "11156"
+},
+{
+  "q": "470.005 × 99.92 + 337.89 + 472.05 – 137.88 × 0.98 = ?",
+  "options": ["58447","47672","68947","40132","35000"],
+  "answer": "47672"
+},
+{
+  "q": "2222.1 × 11 + 3333.1 × 11.01 + 4444 × 11 + 5555 × 11 – 6666.1 × 11 = ?",
+  "options": ["10864","86884","97768","77768","88768"],
+  "answer": "97768"
+},
+{
+  "q": "?% of (5284.89 ÷ 7.08) = 986.01 – 533.06",
+  "options": ["42","39","74","65","60"],
+  "answer": "60"
+},
+{
+  "q": "(1041.84 + ?) ÷ 3.02 = 1816.25 ÷ 4.01",
+  "options": ["442","337","385","268","320"],
+  "answer": "320"
+},
+{
+  "q": "69.3% of 445.12 ÷ 14.06 = 623.08 ÷ ?",
+  "options": ["28","19","21","33","37"],
+  "answer": "28"
+},
+{
+  "q": "?² + 114.09 – 24.06 × 5.14 = 163.19",
+  "options": ["7","13","11","15","19"],
+  "answer": "13"
+},
+{
+  "q": "768.16 ÷ 11.87 × √257 – 58.05 = ?",
+  "options": ["1033","1175","966","880","975"],
+  "answer": "966"
+},
+{
+  "q": "(251.87 × 8 × 6.99) ÷ 25 = 11.986 + ?",
+  "options": ["448","586","568","548","652"],
+  "answer": "548"
+},
+{
+  "q": "39.99% of (256.039 – 62/2) × 38.23 = ?",
+  "options": ["5420","4540","3420","2860","3680"],
+  "answer": "3420"
+},
+{
+  "q": "(37.12)² + (43.88)² = (?² – √2600) × √1297",
+  "options": ["6","8","10","12","14"],
+  "answer": "12"
+},
+{
+  "q": "7241 × 2 4/6 + 412 ÷ ? = 19377",
+  "options": ["3","6","9","12","18"],
+  "answer": "6"
+},
+{
+  "q": "(?)² + (125)² = (250.13)² – (95.12)² – 5680",
+  "options": ["160","165","170","179","190"],
+  "answer": "179"
+},
+{
+  "q": "1.2345 + 12.345 + 123.45 + 1234.5 + 12345 = ?",
+  "options": ["13525","14485","13715","14245","13955"],
+  "answer": "13715"
+},
+{
+  "q": "54321 – 5432.1 – 543.21 – 5.4321 – 0.54321 = ?",
+  "options": ["46580","44780","48340","46880","48480"],
+  "answer": "48340"
+},
+{
+  "q": "64 × 16 ÷ 256 = (4)(? – 3)",
+  "options": ["1","4","5","3","8"],
+  "answer": "4"
+},
+{
+  "q": "(120.67 × 198.87 × 208.89) ÷ (12 × 18 × 11) = ?",
+  "options": ["2090","2444","2540","2870","2950"],
+  "answer": "2090"
+},
+{
+  "q": "√(?) + (14)² × 18 ÷ 6 – 1029 = 83 × (12 – 7)",
+  "options": ["676112","264323","567126","243236","732736"],
+  "answer": "732736"
+},
+{
+  "q": "6575 ÷ 74.95 + √630 × 14.83 = ?",
+  "options": ["550","463","320","256","680"],
+  "answer": "463"
+},
+{
+  "q": "√(29.98% of 779.95) + (25.05% of 219.97) = ?",
+  "options": ["28","17","35","24","39"],
+  "answer": "17"
+},
+{
+  "q": "198.05 × 126.05 ÷ 76.87 + 178.44 – 294.77 = ?",
+  "options": ["324","315","295","154","207"],
+  "answer": "207"
+},
+{
+  "q": "0.5% of 4789.823 + 0.7% of 330.732 = ?",
+  "options": ["42","26","35","20","17"],
+  "answer": "26"
+},
+{
+  "q": "(26.912)² × 6.001 ÷ 6.12 + (7.03)³ + 40.02 = ? – 210.75",
+  "options": ["1685","1158","1323","1925","1485"],
+  "answer": "1323"
+},
+{
+  "q": "54.997 × 47.993 – ?% of 8001.009 = (11.899)³ + 67.896 × 4.003",
+  "options": ["11.5","8","7","10.5","22"],
+  "answer": "8"
+},
+{
+  "q": "(354.08 + ?) ÷ 31.98 + 124.89% of 64.03 – √361.06 = (1000000.11)^(1/3)",
+  "options": ["980","688","872","426","894"],
+  "answer": "894"
+},
+{
+  "q": "(4589.79 ÷ ?) + (24.89)² – 36.89% of 4798.98 + 104.87 = (21.86)²",
+  "options": ["6","12","11","3","None of these"],
+  "answer": "3"
+},
+{
+  "q": "44.03 × 24.98 + 48.03 × 14.99 + ? = 32.07% of 6000.08",
+  "options": ["76","90","100","110","120"],
+  "answer": "100"
+},
+{
+  "q": "?% of 699.98 + (20.91)² – √3843.95 = (17.93)³",
+  "options": ["972","439","853","630","779"],
+  "answer": "779"
+},
+{
+  "q": "2831.994 ÷ 23.998 + 11.992 ÷ 5.991 = ?²",
+  "options": ["144","12","195","14","17"],
+  "answer": "12"
+},
+{
+  "q": "(1/(24.99 × 32.12) – 1/32.12) × (406.103 – 2 × 3) = ?",
+  "options": ["-36","-72","12","-12","36"],
+  "answer": "-12"
+},
+{
+  "q": "10.805 × 2.5 × 9.992 = ?",
+  "options": ["2500","2300","2700","3100","3500"],
+  "answer": "2700"
+},
+{
+  "q": "8.99 × 8.99 × 8.99 ÷ 2.99 = 3?",
+  "options": ["7","9","3","2","5"],
+  "answer": "5"
+},
+{
+  "q": "14.982² ÷ 5.001² × 4.990 × 5⁻¹ = ?",
+  "options": ["45","75","225","9","25"],
+  "answer": "9"
+},
+{
+  "q": "√15626 × √8650 – (54.06)² = ? + (72.039)²",
+  "options": ["3000","3525","3900","4250","3225"],
+  "answer": "3525"
+},
+{
+  "q": "(1522.76 + 2889.57 – 1025.14) ÷ 4.05 × 2 = ? + 134.099",
+  "options": ["1400","1450","1560","1640","1680"],
+  "answer": "1560"
+},
+{
+  "q": "37% of 924 + √290 ÷ 25 × 450 = ?² – √6725",
+  "options": ["18","21","27","35","29"],
+  "answer": "27"
+},
+{
+  "q": "(499/55 × 501/89 × 199/35) = ?% of 1450",
+  "options": ["40","20","10","45","36"],
+  "answer": "20"
+},
+{
+  "q": "(√7920 × √3482) – (68.06)² = (?²) – 48.92",
+  "options": ["56","36","26","16","34"],
+  "answer": "26"
+},
+{
+  "q": "(39.99% of 2/5 + 60.05% of 1/5) × 10³ + ? = 1",
+  "options": ["369","-369","279","-279","-159"],
+  "answer": "-279"
+},
+{
+  "q": "12.992 + √? = 11.102 + (14.009)²",
+  "options": ["29929","383","146689","148","293"],
+  "answer": "148"
+},
+{
+  "q": "(22.99 + 17.01) ÷ 1.998 × 3.997 – 41.998 + 644.199 = ?",
+  "options": ["798","542","682","745","762"],
+  "answer": "682"
+},
+{
+  "q": "(0.000729)^(1/6) of 302 ÷ 3 + 152 = ?",
+  "options": ["1125","315","9225","875","1158"],
+  "answer": "315"
+},
+{
+  "q": "1/16.99 of 50.988 + ?% of 5500 = (41.992)² + 49.99",
+  "options": ["64","82","32","52","62"],
+  "answer": "32"
+},
+{
+  "q": "936.045 ÷ 13.063 ÷ 4.033 × 11.996 – 12.998 × 12.98 = ?",
+  "options": ["47","159","281","137","198"],
+  "answer": "47"
+},
+{
+  "q": "(17.992)² + (21.102)² = 1.997 + ?",
+  "options": ["458","637","735","883","747"],
+  "answer": "637"
+},
+{
+  "q": "√? × 15.083 + 24.988% of 640.032 = (9.999)³",
+  "options": ["384","3644","3136","2304","3364"],
+  "answer": "3136"
+},
+{
+  "q": "555 ÷ 18.5 + 105 ÷ 25 = ?",
+  "options": ["3265","3145","3155","3385","3398"],
+  "answer": "3155"
+},
+{
+  "q": "443.994 ÷ 16.001 ÷ 36.99 × 12.02 = ?",
+  "options": ["1","9","81","125","243"],
+  "answer": "9"
+}
+];
+
+// START TEST
+function startTest(){
+
+let reg=document.getElementById("reg").value.trim();
+
+// ❌ ONLY ALLOWED REGISTER NUMBERS
+if(!allowedRegs.includes(reg)){
+alert("You are not allowed to attend this test");
+return;
+}
+
+// GET CURRENT ATTEMPT
+let attempts = localStorage.getItem("attempt_"+reg) || 0;
+
+// ❌ LIMIT 5 ATTEMPTS
+if(attempts >= 5){
+alert("Maximum 5 attempts reached");
+return;
+}
+
+regNumber=reg;
+
+// ✅ INCREMENT ATTEMPT (STARTS FROM 1)
+attempts = parseInt(attempts) + 1;
+localStorage.setItem("attempt_"+reg, attempts);
+
+beginExam();
+}
+
+// BEGIN
+function beginExam(){
+
+questions = shuffle(allQuestions);
+
+document.getElementById("login").style.display="none";
+document.getElementById("test").style.display="block";
+
+enableAntiCheat();
+startTimer();
+loadQuestion();
+}
+
+// SHUFFLE
+function shuffle(arr){
+let a=[...arr];
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+
+// TIMER
+function startTimer(){
+timerInterval=setInterval(()=>{
+timeLeft--;
+
+let min=Math.floor(timeLeft/60);
+let sec=timeLeft%60;
+
+document.getElementById("timer").innerText =
+"Time Left: "+min+"m "+sec+"s";
+
+if(timeLeft<=0){
+submitTest();
+}
+},1000);
+}
+
+// LOAD QUESTION
+function loadQuestion(){
+
+let q=questions[current];
+
+let html="<h3>Question "+(current+1)+" / "+questions.length+"</h3>";
+html+="<p>"+q.q+"</p>";
+
+q.options.forEach(o=>{
+html+=`
+<label class="option">
+<input type="radio" name="opt" value="${o}"> ${o}
+</label>`;
+});
+
+document.getElementById("question").innerHTML=html;
+
+// restore
+if(answers[current]){
+document.querySelectorAll('input[name="opt"]').forEach(r=>{
+if(r.value===answers[current]) r.checked=true;
+});
+}
+}
+
+// NEXT
+function next(){
+
+let opt=document.querySelector('input[name="opt"]:checked');
+
+if(!opt){
+alert("Select answer");
+return;
+}
+
+answers[current]=opt.value;
+current++;
+
+if(current>=questions.length){
+submitTest();
+return;
+}
+
+loadQuestion();
+}
+
+// SCORE
+function calculateScore(){
+
+let score=0;
+
+questions.forEach((q,i)=>{
+if(answers[i]){
+if(answers[i]===q.answer){
+score+=1;
+}else{
+score-=0.25;
+}
+}
+});
+
+return score.toFixed(2);
+}
+
+// ANTI CHEAT
+function enableAntiCheat(){
+
+document.addEventListener("visibilitychange",()=>{
+if(document.hidden){
+violation=true;
+alert("Tab switch detected!");
+submitTest();
+}
+});
+
+document.addEventListener("copy",e=>e.preventDefault());
+document.addEventListener("paste",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>e.preventDefault());
+
+setInterval(()=>{
+if(window.outerWidth - window.innerWidth > 150){
+violation=true;
+submitTest();
+}
+},1000);
+
+}
+
+// SUBMIT
+function submitTest(){
+
+clearInterval(timerInterval);
+
+let score=calculateScore();
+
+document.body.innerHTML="<h2>Submitting...</h2>";
+
+if(API){
+fetch(API,{
+method:"POST",
+body:JSON.stringify({
+register:regNumber,
+score:score,
+violation:violation,
+answers:JSON.stringify(answers)
+})
+});
+}
+
+setTimeout(()=>{
+document.body.innerHTML=
+"<h2>Submitted</h2><h3>Score: "+score+"</h3>";
+},1000);
+}
+
+</script>
+
+</head>
+
+<body>
+
+<div id="box">
+
+<div id="login">
+<h2>Enter Register Number</h2>
+<input type="text" id="reg" placeholder="Register Number">
+<br><br>
+<button onclick="startTest()">Start Test</button>
+</div>
+
+<div id="test" style="display:none;">
+<div id="timer"></div>
+<div id="question"></div>
+<br>
+<button onclick="next()">Next</button>
+</div>
+
+</div>
+
+</body>
+</html>
